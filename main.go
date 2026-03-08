@@ -1,11 +1,19 @@
 package main
 
 import (
+	"database/sql"
 	"log"
 	"os"
 
+	_ "github.com/lib/pq"
 	"github.com/thekolaj/gator/internal/config"
+	"github.com/thekolaj/gator/internal/database"
 )
+
+type state struct {
+	db  *database.Queries
+	cfg *config.Config
+}
 
 func main() {
 	cfg, err := config.Read()
@@ -13,22 +21,30 @@ func main() {
 		log.Fatalf("error reading config: %v", err)
 	}
 
-	statePtr := &state{cfg: &cfg}
+	db, err := sql.Open("postgres", cfg.DbUrl)
+	if err != nil {
+		log.Fatalf("error connecting to db: %v", err)
+	}
+	defer db.Close()
+	dbQueries := database.New(db)
+
+	programState := &state{
+		db:  dbQueries,
+		cfg: &cfg,
+	}
+
 	commandsObj := commands{commandMap: make(map[string]func(*state, command) error)}
 	commandsObj.register("login", handlerLogin)
+	commandsObj.register("register", handlerRegister)
 
 	args := os.Args
 	if len(args) < 2 {
-		log.Fatalf("no command given")
+		log.Fatal("Usage: cli <command> [args...]")
 	}
 
 	commandObj := command{Name: args[1], Args: args[2:]}
-	err = commandsObj.run(statePtr, commandObj)
+	err = commandsObj.run(programState, commandObj)
 	if err != nil {
 		log.Fatalf("error running command: %v", err)
 	}
-}
-
-type state struct {
-	cfg *config.Config
 }
