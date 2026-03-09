@@ -36,6 +36,8 @@ func main() {
 	commandsObj := commands{commandMap: make(map[string]func(*state, command) error)}
 	commandsObj.register("login", handlerLogin)
 	commandsObj.register("register", handlerRegister)
+	commandsObj.register("reset", handlerReset)
+	commandsObj.register("users", handlerListUsers)
 
 	args := os.Args
 	if len(args) < 2 {
