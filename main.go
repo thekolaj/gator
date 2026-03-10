@@ -39,6 +39,7 @@ func main() {
 	commandsObj.register("reset", handlerReset)
 	commandsObj.register("users", handlerListUsers)
 	commandsObj.register("agg", handlerAgg)
+	commandsObj.register("addfeed", handlerAddFeed)
 
 	args := os.Args
 	if len(args) < 2 {
