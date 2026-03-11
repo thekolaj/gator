@@ -5,5 +5,10 @@ RETURNING *;
 
 -- name: GetFeeds :many
 SELECT feeds.name, feeds.url, users.name AS user_name
-FROM users
-JOIN feeds ON feeds.user_id = users.id;
+FROM feeds
+         JOIN users ON feeds.user_id = users.id;
+
+-- name: GetFeedByUrl :one
+SELECT *
+FROM feeds
+WHERE url = $1;

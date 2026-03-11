@@ -41,6 +41,8 @@ func main() {
 	commandsObj.register("agg", handlerAgg)
 	commandsObj.register("addfeed", handlerAddFeed)
 	commandsObj.register("feeds", handlerListFeeds)
+	commandsObj.register("follow", handlerFollow)
+	commandsObj.register("following", handlerListFeedFollows)
 
 	args := os.Args
 	if len(args) < 2 {
