@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"log"
 	"os"
@@ -39,10 +40,10 @@ func main() {
 	commandsObj.register("reset", handlerReset)
 	commandsObj.register("users", handlerListUsers)
 	commandsObj.register("agg", handlerAgg)
-	commandsObj.register("addfeed", handlerAddFeed)
+	commandsObj.register("addfeed", middlewareLoggedIn(handlerAddFeed))
 	commandsObj.register("feeds", handlerListFeeds)
-	commandsObj.register("follow", handlerFollow)
-	commandsObj.register("following", handlerListFeedFollows)
+	commandsObj.register("follow", middlewareLoggedIn(handlerFollow))
+	commandsObj.register("following", middlewareLoggedIn(handlerListFeedFollows))
 
 	args := os.Args
 	if len(args) < 2 {
@@ -53,5 +54,18 @@ func main() {
 	err = commandsObj.run(programState, commandObj)
 	if err != nil {
 		log.Fatalf("error running command: %v", err)
+	}
+}
+
+func middlewareLoggedIn(
+	handler func(s *state, cmd command, user database.User) error,
+) func(*state, command) error {
+	return func(s *state, cmd command) error {
+		user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
+		if err != nil {
+			return err
+		}
+
+		return handler(s, cmd, user)
 	}
 }
