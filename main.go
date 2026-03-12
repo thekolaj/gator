@@ -43,6 +43,7 @@ func main() {
 	commandsObj.register("addfeed", middlewareLoggedIn(handlerAddFeed))
 	commandsObj.register("feeds", handlerListFeeds)
 	commandsObj.register("follow", middlewareLoggedIn(handlerFollow))
+	commandsObj.register("unfollow", middlewareLoggedIn(handlerUnfollow))
 	commandsObj.register("following", middlewareLoggedIn(handlerListFeedFollows))
 
 	args := os.Args
