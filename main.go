@@ -45,6 +45,7 @@ func main() {
 	commandsObj.register("follow", middlewareLoggedIn(handlerFollow))
 	commandsObj.register("unfollow", middlewareLoggedIn(handlerUnfollow))
 	commandsObj.register("following", middlewareLoggedIn(handlerListFeedFollows))
+	commandsObj.register("browse", middlewareLoggedIn(handlerBrowse))
 
 	args := os.Args
 	if len(args) < 2 {
